@@ -64,7 +64,7 @@ export function setupReferralHandlers(bot: Telegraf): void {
         link: `https://t.me/${botUsername}?startapp=ref_${encryptedRefId}`
       }),
       { 
-        parse_mode: 'Markdown',
+        parse_mode: 'HTML', // Changed from Markdown to HTML
         reply_markup: backButton(ctx.i18n.language)
       }
     );
