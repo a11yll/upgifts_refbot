@@ -3,7 +3,13 @@ import { getUserReferrals } from '../db/connection';
 import { mainKeyboard, backButton, getReferralKeyboard } from '../keyboard/buttons';
 
 export function setupReferralHandlers(bot: Telegraf): void {
-
+  // Добавляем логгер для отладки первым, до любого другого обработчика
+  bot.use((ctx, next) => {
+    if (ctx.message && 'text' in ctx.message) {
+      console.log('Received message text:', ctx.message.text);
+    }
+    return next(); // Важно вызвать next() чтобы обработка продолжилась
+  });
 
   // Обработчик кнопки "Referal menu"
   bot.hears(['Referal menu', 'Referral Menu'], async (ctx) => {
@@ -81,9 +87,9 @@ export function setupReferralHandlers(bot: Telegraf): void {
     );
   });
   
-  // Добавляем обработчик для всех текстовых сообщений в конце
-  // Это поможет определить, если сообщение получено, но никакой обработчик не сработал
+  // ВАЖНО: этот обработчик должен быть ПОСЛЕДНИМ в цепочке обработчиков
+  // Он будет вызван только если ни один из других обработчиков не сработал
   bot.on('text', (ctx) => {
-    console.log('Received text but no handler matched:', ctx.message.text);
+    console.log('Обработчик fallback для текстовых сообщений. Сообщение:', ctx.message.text);
   });
 } 
