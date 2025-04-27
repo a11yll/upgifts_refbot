@@ -21,7 +21,12 @@ export const translations = {
       choose_language: 'Выберите язык:',
       enter_app: 'Пожалуйста, сначала войдите в приложение через кнопку ниже:',
       login_button: 'Войти в приложение',
-      app_link: 'https://t.me/your_bot_username/app'
+      app_link: 'https://t.me/upgiftsbot?startapp',
+      total_referrals: 'Всего рефералов',
+      page: 'Страница',
+      prev_page: '« Назад',
+      next_page: 'Вперед »',
+      back_to_menu: 'Вернуться в меню'
     }
   },
   en: {
@@ -46,7 +51,12 @@ export const translations = {
       choose_language: 'Choose a language:',
       enter_app: 'Please, first login in the application through the button below:',
       login_button: 'Login to the application',
-      app_link: 'https://t.me/your_bot_username/app'
+      app_link: 'https://t.me/upgiftsbot?startapp',
+      total_referrals: 'Total referrals',
+      page: 'Page',
+      prev_page: '« Previous',
+      next_page: 'Next »',
+      back_to_menu: 'Back to menu'
     }
   }
 }; 
