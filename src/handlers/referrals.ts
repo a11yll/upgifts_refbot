@@ -4,11 +4,6 @@ import { mainKeyboard, backButton, getReferralKeyboard } from '../keyboard/butto
 
 export function setupReferralHandlers(bot: Telegraf): void {
 
-    bot.hears('zalupa', ctx =>
-        {
-            ctx.reply('These are our products.')
-        })
-  // Обработчик кнопки "Referal menu"
   bot.hears(['Referal menu', 'Referral Menu'], async (ctx) => {
     console.log('Referal menu button pressed');
     const userId = ctx.from?.id;

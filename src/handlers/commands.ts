@@ -1,6 +1,6 @@
 import { Telegraf } from 'telegraf';
-import { getUserById } from '../db/connection.js';
-import { mainKeyboard } from '../keyboard/buttons.js';
+import { getUserById } from '../db/connection';
+import { mainKeyboard } from '../keyboard/buttons';
 
 export function setupCommands(bot: Telegraf): void {
   // Обработчик команды /start
@@ -20,18 +20,9 @@ export function setupCommands(bot: Telegraf): void {
 
     await ctx.reply(
       ctx.i18n.t('welcome'),
-      { reply_markup: mainKeyboard(ctx.i18n.language) }
+      {
+        reply_markup: mainKeyboard(ctx.i18n.language)
+      }
     );
-  });
-
-  bot.hears('zalupa', ctx =>
-        {
-            ctx.reply('These are our products.')
-        })
-
-  bot.on('message', async (ctx) => {
-    if (ctx.message && 'text' in ctx.message && ctx.message.text.startsWith('/')) {
-      await ctx.reply(ctx.i18n.t('unknown_command'));
-    }
   });
 } 
