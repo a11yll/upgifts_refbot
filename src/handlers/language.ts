@@ -39,7 +39,7 @@ export function setupLanguageHandlers(bot: Telegraf): void {
     
     await ctx.reply(
       ctx.i18n.t('main_menu'),
-      { reply_markup: mainKeyboard('ru').reply_markup }
+      { reply_markup: mainKeyboard('ru') }
     );
   });
   
@@ -63,7 +63,7 @@ export function setupLanguageHandlers(bot: Telegraf): void {
     
     await ctx.reply(
       ctx.i18n.t('main_menu'),
-      { reply_markup: mainKeyboard('en').reply_markup }
+      { reply_markup: mainKeyboard('en') }
     );
   });
 } 

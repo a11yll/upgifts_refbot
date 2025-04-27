@@ -23,10 +23,11 @@ export function setupCommands(bot: Telegraf): void {
       { reply_markup: mainKeyboard(ctx.i18n.language) }
     );
   });
-  // Обработчик неизвестных команд
+
   bot.on('message', async (ctx) => {
     if (ctx.message && 'text' in ctx.message && ctx.message.text.startsWith('/')) {
       await ctx.reply(ctx.i18n.t('unknown_command'));
     }
+    console.log(ctx.message);
   });
 } 
