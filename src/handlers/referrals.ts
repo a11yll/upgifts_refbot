@@ -134,7 +134,7 @@ async function showReferralsPage(ctx: any, referrals: any[], page: number) {
   
   const referralsList = pageReferrals.map((ref, index) => {
     const globalIndex = startIdx + index + 1; // Глобальный индекс (с учетом страницы)
-    return `${globalIndex}. ${ref.first_name} ${ref.last_name || ''} ${ref.username ? `(@${ref.username})` : ''}`;
+    return `${globalIndex}. ${ref.firstName} ${ref.lastName || ''} ${ref.username ? `(@${ref.username})` : ''}`;
   }).join('\n');
   
   // Создаем навигационные кнопки
