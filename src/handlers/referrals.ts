@@ -3,13 +3,7 @@ import { getUserReferrals } from '../db/connection';
 import { mainKeyboard, backButton, getReferralKeyboard } from '../keyboard/buttons';
 
 export function setupReferralHandlers(bot: Telegraf): void {
-  // Добавляем логгер для отладки
-  bot.use((ctx, next) => {
-    if (ctx.message && 'text' in ctx.message) {
-      console.log('Received message text:', ctx.message.text);
-    }
-    return next();
-  });
+
 
   // Обработчик кнопки "Referal menu"
   bot.hears(['Referal menu', 'Referral Menu'], async (ctx) => {
