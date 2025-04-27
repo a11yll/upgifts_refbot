@@ -35,9 +35,7 @@ export function setupReferralHandlers(bot: Telegraf): void {
       );
       return;
     }
-    const referralsList = referrals.map((ref, index) => {
-      return `${index + 1}. ${ref.first_name} ${ref.last_name || ''} ${ref.username ? `(@${ref.username})` : ''}`;
-    }).join('\n');
+    const referralsList = referrals.length;
     
     await ctx.reply(
       `${ctx.i18n.t('referrals_list')}\n\n${referralsList}`,
