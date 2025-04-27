@@ -28,14 +28,19 @@ async function start() {
     // Настройка middleware для добавления языка в контекст
     bot.use(async (ctx, next) => {
       if (ctx.from) {
+        // Получаем предпочтительный язык пользователя из базы данных
+        const { getUserLanguage } = await import('./db/connection');
+        const { getTranslation } = await import('./i18n/index');
         const language = await getUserLanguage(ctx.from.id);
+        
         ctx.i18n = {
-          language: language || 'ru',
+          language: language || 'ru', // По умолчанию используем русский
           t: (key: string, params?: Record<string, any>) => {
             return getTranslation(language || 'ru', key, params);
           }
         };
       }
+
       return next();
     });
 
