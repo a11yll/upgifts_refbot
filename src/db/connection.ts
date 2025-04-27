@@ -49,9 +49,10 @@ export async function setUserLanguage(userId: number, language: string): Promise
 }
 
 export async function getUserReferrals(userId: number): Promise<any[]> {
-  const [rows] = await pool.query(
-    'SELECT * FROM users WHERE link = ?',
-    [userId]
-  );
+    const user = await getUserById(userId);
+    const [rows] = await pool.query(
+        'SELECT * FROM users WHERE link = ?',
+        [user.uid]
+    );
   return rows as any[];
 }
