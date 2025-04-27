@@ -4,7 +4,7 @@ import { ReplyKeyboardMarkup } from "telegraf/types";
  * Главная клавиатура бота
  */
 export function mainKeyboard(language: string = 'ru'): ReplyKeyboardMarkup {
-  const referralButtonText = language === 'ru' ? 'Referal menu' : 'Referral Menu';
+  const referralButtonText = language === 'ru' ? 'Реферальное меню' : 'Referral Menu';
   const switchLanguageText = language === 'ru' ? 'Сменить язык 🌐' : 'Change Language 🌐';
   
   return {
