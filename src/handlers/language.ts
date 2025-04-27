@@ -1,6 +1,7 @@
 import { Telegraf, Context, Markup } from 'telegraf';
 import { setUserLanguage } from '../db/connection.js';
 import { mainKeyboard } from '../keyboard/buttons.js';
+import { getTranslation } from '../i18n/index';
 
 export function setupLanguageHandlers(bot: Telegraf): void {
   // Обработчик кнопки смены языка
@@ -24,13 +25,12 @@ export function setupLanguageHandlers(bot: Telegraf): void {
     if (!ctx.from) return;
     
     await setUserLanguage(ctx.from.id, 'ru');
-    
+
     // Обновляем контекст i18n для немедленного изменения языка
     ctx.i18n = {
       ...ctx.i18n,
       language: 'ru',
       t: (key: string, params?: Record<string, any>) => {
-        const { getTranslation } = require('../i18n/index.js');
         return getTranslation('ru', key, params);
       }
     };
@@ -42,19 +42,18 @@ export function setupLanguageHandlers(bot: Telegraf): void {
       { reply_markup: mainKeyboard('ru') }
     );
   });
-  
-  // Обработчик выбора английского языка
+
   bot.action('set_lang_en', async (ctx) => {
     if (!ctx.from) return;
     
     await setUserLanguage(ctx.from.id, 'en');
+
     
     // Обновляем контекст i18n для немедленного изменения языка
     ctx.i18n = {
       ...ctx.i18n,
       language: 'en',
       t: (key: string, params?: Record<string, any>) => {
-        const { getTranslation } = require('../i18n/index.js');
         return getTranslation('en', key, params);
       }
     };
