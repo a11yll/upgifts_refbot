@@ -24,6 +24,11 @@ export function setupCommands(bot: Telegraf): void {
     );
   });
 
+  bot.hears('zalupa', ctx =>
+        {
+            ctx.reply('These are our products.')
+        })
+
   bot.on('message', async (ctx) => {
     if (ctx.message && 'text' in ctx.message && ctx.message.text.startsWith('/')) {
       await ctx.reply(ctx.i18n.t('unknown_command'));
