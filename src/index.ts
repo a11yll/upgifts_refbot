@@ -35,17 +35,15 @@ async function start() {
       }
       return next();
     });
-    
-    // Настройка middleware для добавления языка в контекст
+  
     bot.use(async (ctx, next) => {
       if (ctx.from) {
-        // Получаем предпочтительный язык пользователя из базы данных
         const language = await getUserLanguage(ctx.from.id);
         
         ctx.i18n = {
-          language: language || 'ru', // По умолчанию используем русский
+          language: language || 'en',
           t: (key: string, params?: Record<string, any>) => {
-            return getTranslation(language || 'ru', key, params);
+            return getTranslation(language || 'en', key, params);
           }
         };
       }
