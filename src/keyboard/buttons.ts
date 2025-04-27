@@ -1,36 +1,49 @@
-import { Markup } from 'telegraf';
+import { ReplyKeyboardMarkup } from "telegraf/types";
 
 /**
  * Главная клавиатура бота
  */
-export function mainKeyboard(language: string = 'ru') {
+export function mainKeyboard(language: string = 'ru'): ReplyKeyboardMarkup {
   const referralButtonText = language === 'ru' ? 'Referal menu' : 'Referral Menu';
   const switchLanguageText = language === 'ru' ? 'Сменить язык 🌐' : 'Change Language 🌐';
   
-  return Markup.keyboard([
-    [referralButtonText],
-    [switchLanguageText]
-  ]).resize();
+  return {
+    keyboard: [
+      [{ text: referralButtonText }],
+      [{ text: switchLanguageText }]
+    ],
+    resize_keyboard: true
+  };
 }
 
-export function getReferralKeyboard(language: string = 'ru') {
+/**
+ * Клавиатура раздела "Рефералы"
+ */
+export function getReferralKeyboard(language: string = 'ru'): ReplyKeyboardMarkup {
   const myReferralsText = language === 'ru' ? 'Мои рефералы' : 'My Referrals';
-  const myEarningsText = language === 'ru' ? 'Мой заработок' : 'My Earnings';
   const referralLinkText = language === 'ru' ? 'Реферальная ссылка' : 'Referral Link';
   const backText = language === 'ru' ? 'Назад' : 'Back';
   
-  return Markup.keyboard([
-    [{ text: myReferralsText }],
-    [{ text: myEarningsText }],
-    [{ text: referralLinkText }],
-    [{ text: backText }]
-  ]).resize();
+  return {
+    keyboard: [
+      [{ text: myReferralsText }],
+      [{ text: referralLinkText }],
+      [{ text: backText }]
+    ],
+    resize_keyboard: true
+  };
 }
 
-export function backButton(language: string = 'ru') {
+/**
+ * Кнопка "Назад"
+ */
+export function backButton(language: string = 'ru'): ReplyKeyboardMarkup {
   const backText = language === 'ru' ? 'Назад' : 'Back';
   
-  return Markup.keyboard([
-    [{ text: backText }]
-  ]).resize();
+  return {
+    keyboard: [
+      [{ text: backText }]
+    ],
+    resize_keyboard: true
+  };
 } 

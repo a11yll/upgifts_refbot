@@ -1,7 +1,7 @@
 export const translations = {
   ru: {
     translation: {
-      welcome: 'Привет! 👋\n\nДобро пожаловать в реферальную программу. Приглашайте друзей и зарабатывайте вместе с нами!',
+      welcome: 'Привет! 👋\n\nДобро пожаловать в upgifts. Приглашайте друзей и зарабатывайте вместе с нами!',
       unknown_command: 'Неизвестная команда. Используйте /start для начала работы с ботом.',
       referral_menu: '📊 Реферальная статистика\n\nКоличество рефералов: {{count}}\n\nВыберите действие ниже:',
       referral_stats: '📊 Реферальная статистика',
@@ -26,7 +26,7 @@ export const translations = {
   },
   en: {
     translation: {
-      welcome: 'Hello! 👋\n\nWelcome to the referral program. Invite friends and earn with us!',
+      welcome: 'Hello! 👋\n\nWelcome to upgifts. Invite friends and earn with us!',
       unknown_command: 'Unknown command. Use /start to begin working with the bot.',
       referral_menu: '📊 Referral Statistics\n\nNumber of referrals: {{count}}\n\nSelect an action below:',
       referral_stats: '📊 Referral Statistics',

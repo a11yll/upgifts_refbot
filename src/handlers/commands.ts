@@ -20,7 +20,7 @@ export function setupCommands(bot: Telegraf): void {
 
     await ctx.reply(
       ctx.i18n.t('welcome'),
-      mainKeyboard(ctx.i18n.language)
+      { reply_markup: mainKeyboard(ctx.i18n.language) }
     );
   });
   // Обработчик неизвестных команд
