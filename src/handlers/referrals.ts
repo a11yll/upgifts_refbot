@@ -85,7 +85,8 @@ export function setupReferralHandlers(bot: Telegraf): void {
   });
   
   // Обработчик для кнопок навигации по страницам
-  bot.action(/page_(\d+)/, async (ctx) => {
+  bot.action(/^page_(\d+)$/, async (ctx) => {
+    console.log('REFERRALS navigation clicked, callback data:', ctx.match[0]);
     const userId = ctx.from?.id;
     if (!userId) return;
     
@@ -169,8 +170,8 @@ export function setupReferralHandlers(bot: Telegraf): void {
 
   
   // Обработчик для кнопок навигации по страницам вознаграждений
-  bot.action(/rewards_page_(\d+)_(\d+)/, async (ctx) => {
-    console.log('Rewards page navigation clicked');
+  bot.action(/^rewards_page_(\d+)_(\d+)$/, async (ctx) => {
+    console.log('REWARDS navigation clicked, callback data:', ctx.match[0]);
     const userId = ctx.from?.id;
     if (!userId) return;
     
