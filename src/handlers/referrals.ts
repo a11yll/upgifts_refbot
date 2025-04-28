@@ -155,20 +155,11 @@ export function setupReferralHandlers(bot: Telegraf): void {
     // Получаем историю вознаграждений без фильтра
     const rewards = await getReferralHistory(userId);
     
-    // Добавляем кнопку поиска по ID
-    const keyboard = [
-      [{
-        text: ctx.i18n.t('search_uid_button'),
-        callback_data: 'search_uid'
-      }]
-    ];
+
     
     await ctx.reply(
       ctx.i18n.t('rewards_history'),
       {
-        reply_markup: {
-          inline_keyboard: keyboard
-        }
       }
     );
     
