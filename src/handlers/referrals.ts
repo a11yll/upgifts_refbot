@@ -464,7 +464,7 @@ async function showRewardsPage(ctx: any, rewards: any[], page: number, isSearchR
   // Получаем searchUserId из первой записи, если это результат поиска
   const searchUserId = isSearchResult && rewards.length > 0 ? rewards[0].referralUserId : 0;
   
-  const rewardsList = pageRewards.map(async (reward) => {
+  const rewardPromises = pageRewards.map(async (reward) => {
     // Форматируем дату
     const date = new Date(reward.createdAt);
     const formattedDate = `${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
@@ -483,16 +483,26 @@ async function showRewardsPage(ctx: any, rewards: any[], page: number, isSearchR
     });
 
     if (reward.details) {
-      const details = await axios.get(`https://giftauction.top:7001/getGiftByIdtgtgtgtg?id=${reward.details}`);
-      if (details.data.name) {
-        rewardText += `\n${ctx.i18n.t('reward_details', { details: details.data.name })}`;
-      } else {
-        rewardText += `\n${ctx.i18n.t('reward_details', { details: 'Unknown gift' })}`;
+      try {
+        const details = await axios.get(`https://giftauction.top:7001/getGiftByIdtgtgtgtg?id=${reward.details}`);
+        if (details.data && details.data.name) {
+          rewardText += `\n${ctx.i18n.t('reward_details', { details: details.data.name })}`;
+        } else {
+          rewardText += `\n${ctx.i18n.t('reward_details', { details: 'Unknown gift' })}`;
+        }
+      } catch (error) {
+        console.error('Error fetching gift details:', error);
+        rewardText += `\n${ctx.i18n.t('reward_details', { details: reward.details })}`;
       }
     }
     
     return rewardText;
-  }).join('\n\n');
+  });
+  
+
+  const resolvedRewards = await Promise.all(rewardPromises);
+
+  const rewardsList = resolvedRewards.join('\n\n');
   
   // Создаем навигационные кнопки
   const keyboard = [];
