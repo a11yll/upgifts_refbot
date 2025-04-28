@@ -26,7 +26,18 @@ export const translations = {
       page: 'Страница',
       prev_page: '« Назад',
       next_page: 'Вперед »',
-      back_to_menu: 'Вернуться в меню'
+      back_to_menu: 'Вернуться в меню',
+      rewards_history: 'История вознаграждений',
+      no_rewards: 'У вас пока нет реферальных вознаграждений',
+      search_by_uid: 'Поиск по ID пользователя',
+      search_prompt: 'Введите ID пользователя для поиска:',
+      search_results: 'Результаты поиска для пользователя ID: {{uid}}',
+      clear_search: 'Очистить поиск',
+      reward_record: '🔸 {{date}}: {{amount}} руб - {{type}}',
+      gift_sell: 'Продажа подарка',
+      total_rewards: 'Всего вознаграждений',
+      search_uid_button: 'Поиск по ID',
+      reward_details: 'Детали: {{details}}'
     }
   },
   en: {
@@ -56,7 +67,18 @@ export const translations = {
       page: 'Page',
       prev_page: '« Previous',
       next_page: 'Next »',
-      back_to_menu: 'Back to menu'
+      back_to_menu: 'Back to menu',
+      rewards_history: 'Rewards History',
+      no_rewards: 'You don\'t have any referral rewards yet',
+      search_by_uid: 'Search by user ID',
+      search_prompt: 'Enter user ID to search:',
+      search_results: 'Search results for user ID: {{uid}}',
+      clear_search: 'Clear search',
+      reward_record: '🔸 {{date}}: {{amount}} RUB - {{type}}',
+      gift_sell: 'Gift sale',
+      total_rewards: 'Total rewards',
+      search_uid_button: 'Search by ID',
+      reward_details: 'Details: {{details}}'
     }
   }
 }; 

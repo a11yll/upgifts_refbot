@@ -22,11 +22,13 @@ export function mainKeyboard(language: string = 'ru'): ReplyKeyboardMarkup {
 export function getReferralKeyboard(language: string = 'ru'): ReplyKeyboardMarkup {
   const myReferralsText = language === 'ru' ? 'Мои рефералы' : 'My Referrals';
   const referralLinkText = language === 'ru' ? 'Реферальная ссылка' : 'Referral Link';
+  const referralHistoryText = language === 'ru' ? 'История вознаграждений' : 'Rewards History';
   const backText = language === 'ru' ? 'Назад' : 'Back';
   
   return {
     keyboard: [
       [{ text: myReferralsText }],
+      [{ text: referralHistoryText }],
       [{ text: referralLinkText }],
       [{ text: backText }]
     ],

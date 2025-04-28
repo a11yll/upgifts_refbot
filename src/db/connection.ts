@@ -30,6 +30,13 @@ export async function getUserById(userId: number): Promise<any | null> {
   return users.length ? users[0] : null;
 }
 
+export async function getUserByUid(uid: number): Promise<any | null> {
+  const [rows] = await pool.query('SELECT * FROM users WHERE uid = ?', [uid]);
+  const users = rows as any[];
+  return users.length ? users[0] : null;
+}
+
+
 /**
  * Получение предпочтительного языка пользователя
  */
@@ -55,4 +62,40 @@ export async function getUserReferrals(userId: number): Promise<any[]> {
         [user.uid]
     );
   return rows as any[];
+}
+
+/**
+ * Получение истории реферальных вознаграждений пользователя
+ * @param userId ID пользователя
+ * @param searchUserId Опциональный параметр для поиска по ID реферала
+ */
+export async function getReferralHistory(userId: number, searchUserId?: number): Promise<any[]> {
+  const user = await getUserByUid(userId);
+  let query = 'SELECT * FROM referralRewards WHERE recipientUserId = ?';
+  let params: any[] = [user.uid];
+  
+  // Если указан ID для поиска, добавляем условие в запрос
+  if (searchUserId) {
+    query += ' AND referralUserId = ?';
+    params.push(searchUserId);
+  }
+  
+  // Сортировка по дате, начиная с самых новых
+  query += ' ORDER BY createdAt DESC';
+  
+  const [rows] = await pool.query(query, params);
+  return rows as any[];
+}
+
+/**
+ * Получение суммарного заработка с рефералов
+ */
+export async function getReferralEarnings(userId: number): Promise<number> {
+  const [rows] = await pool.query(
+    'SELECT SUM(amount) as total FROM referralRewards WHERE recipientUserId = ? AND processed = 1',
+    [userId]
+  );
+  
+  const result = (rows as any[])[0];
+  return result.total || 0;
 }
