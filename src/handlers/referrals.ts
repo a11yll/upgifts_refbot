@@ -277,7 +277,6 @@ export function setupReferralHandlers(bot: Telegraf): void {
     );
   });
 
-  // Обработчик кнопки "История вознаграждений" из экрана заработка
   bot.action('show_rewards_history', async (ctx) => {
     await ctx.answerCbQuery();
     

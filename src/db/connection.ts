@@ -71,7 +71,7 @@ export async function getUserReferrals(userId: number): Promise<any[]> {
  */
 export async function getReferralHistory(userId: number, searchUserId?: number): Promise<any[]> {
   const user = await getUserById(userId);
-  let query = 'SELECT * FROM referralRewards WHERE recipientUserId = ?';
+  let query = 'SELECT * FROM referralRewards WHERE referralUserId = ?';
   let params: any[] = [user.uid];
   
   // Если указан ID для поиска, добавляем условие в запрос
