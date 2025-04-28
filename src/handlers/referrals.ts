@@ -478,7 +478,7 @@ async function showRewardsPage(ctx: any, rewards: any[], page: number, isSearchR
     // Форматируем запись о вознаграждении
     let rewardText = ctx.i18n.t('reward_record', {
       date: formattedDate,
-      amount: reward.amount.toFixed(2),
+      amount: reward.amount.toFixed(4),
       type: actionTypeText
     });
     
