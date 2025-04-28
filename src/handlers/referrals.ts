@@ -130,55 +130,16 @@ export function setupReferralHandlers(bot: Telegraf): void {
       return;
     }
     
-    // Добавляем кнопку поиска по ID
-    const keyboard = [
-      [{
-        text: ctx.i18n.t('search_uid_button'),
-        callback_data: 'search_uid'
-      }]
-    ];
-    
     await ctx.reply(
       ctx.i18n.t('rewards_history'),
       {
-        reply_markup: {
-          inline_keyboard: keyboard
-        }
       }
     );
     
     // Отображаем первую страницу истории вознаграждений
     await showRewardsPage(ctx, rewards, 0);
   });
-  
-  // Обработчик кнопки "Поиск по ID"
-  bot.action('search_uid', async (ctx) => {
-    await ctx.answerCbQuery();
-    
-    // Переводим пользователя в режим ожидания ввода ID
-    await ctx.reply(
-      ctx.i18n.t('search_prompt'),
-      {
-        reply_markup: {
-          inline_keyboard: [
-            [{
-              text: ctx.i18n.t('back_to_menu'),
-              callback_data: 'back_to_rewards'
-            }]
-          ]
-        }
-      }
-    );
-    
-    // Установим флаг ожидания ввода ID используя утверждение типа
-    (ctx as ExtendedContext).scene = {
-      state: {
-        waitingForUid: true
-      }
-    };
-  });
-  
-  // Обработчик кнопки "Вернуться к истории"
+
   bot.action('back_to_rewards', async (ctx) => {
     await ctx.answerCbQuery();
     
