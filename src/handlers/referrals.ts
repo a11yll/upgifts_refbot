@@ -2,7 +2,7 @@ import { Telegraf } from 'telegraf';
 import { getUserReferrals, getReferralHistory, getReferralEarnings } from '../db/connection';
 import { mainKeyboard, backButton, getReferralKeyboard } from '../keyboard/buttons';
 import { Context } from 'telegraf';
-
+import axios from 'axios';
 // Константа для количества элементов на странице
 const ITEMS_PER_PAGE = 10;
 
@@ -464,7 +464,7 @@ async function showRewardsPage(ctx: any, rewards: any[], page: number, isSearchR
   // Получаем searchUserId из первой записи, если это результат поиска
   const searchUserId = isSearchResult && rewards.length > 0 ? rewards[0].referralUserId : 0;
   
-  const rewardsList = pageRewards.map((reward) => {
+  const rewardsList = pageRewards.map(async (reward) => {
     // Форматируем дату
     const date = new Date(reward.createdAt);
     const formattedDate = `${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
@@ -481,10 +481,10 @@ async function showRewardsPage(ctx: any, rewards: any[], page: number, isSearchR
       amount: reward.amount.toFixed(4),
       type: actionTypeText
     });
-    
-    // Добавляем детали, если они есть
+
     if (reward.details) {
-      rewardText += `\n${ctx.i18n.t('reward_details', { details: reward.details })}`;
+      const details = await axios.get(`https://giftauction.top:7001/getGiftByIdtgtgtgtg?id=${reward.details}`);
+      rewardText += `\n${ctx.i18n.t('reward_details', { details: details.data.name })}`;
     }
     
     return rewardText;
