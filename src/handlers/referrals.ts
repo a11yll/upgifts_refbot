@@ -484,7 +484,11 @@ async function showRewardsPage(ctx: any, rewards: any[], page: number, isSearchR
 
     if (reward.details) {
       const details = await axios.get(`https://giftauction.top:7001/getGiftByIdtgtgtgtg?id=${reward.details}`);
-      rewardText += `\n${ctx.i18n.t('reward_details', { details: details.data.name })}`;
+      if (details.data.name) {
+        rewardText += `\n${ctx.i18n.t('reward_details', { details: details.data.name })}`;
+      } else {
+        rewardText += `\n${ctx.i18n.t('reward_details', { details: 'Unknown gift' })}`;
+      }
     }
     
     return rewardText;
