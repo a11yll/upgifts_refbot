@@ -170,12 +170,15 @@ export function setupReferralHandlers(bot: Telegraf): void {
   
   // Обработчик для кнопок навигации по страницам вознаграждений
   bot.action(/rewards_page_(\d+)_(\d+)/, async (ctx) => {
+    console.log('Rewards page navigation clicked');
     const userId = ctx.from?.id;
     if (!userId) return;
     
     // Получаем номер страницы и searchUserId из callback_data
     const pageNum = parseInt(ctx.match[1], 10);
     const searchUserId = parseInt(ctx.match[2], 10) || undefined;
+    
+    console.log(`Navigating to rewards page ${pageNum}, searchUserId: ${searchUserId}`);
     
     // Получаем историю вознаграждений с фильтром (если указан)
     const rewards = await getReferralHistory(userId, searchUserId);
