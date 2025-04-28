@@ -84,12 +84,6 @@ export function setupReferralHandlers(bot: Telegraf): void {
     );
   });
   
-  // Добавляем обработчик для всех текстовых сообщений в конце
-  // Это поможет определить, если сообщение получено, но никакой обработчик не сработал
-  bot.on('text', (ctx) => {
-    console.log('Received text but no handler matched:', ctx.message.text);
-  });
-
   // Обработчик для кнопок навигации по страницам
   bot.action(/page_(\d+)/, async (ctx) => {
     const userId = ctx.from?.id;
@@ -235,64 +229,6 @@ export function setupReferralHandlers(bot: Telegraf): void {
     await showRewardsPage(ctx, rewards, 0, true);
   });
   
-  // Обработчик ввода текста
-  bot.on('text', async (ctx) => {
-    // Проверяем, ожидаем ли мы ввода ID
-    const extendedCtx = ctx as ExtendedContext;
-    if (extendedCtx.scene?.state?.waitingForUid) {
-      // Получаем введенный ID
-      const searchUid = parseInt(ctx.message.text, 10);
-      
-      // Проверяем, является ли ввод числом
-      if (isNaN(searchUid)) {
-        await ctx.reply(
-          '❌ ID должен быть числом. Попробуйте снова:'
-        );
-        return;
-      }
-      
-      // Сбрасываем флаг
-      extendedCtx.scene.state.waitingForUid = false;
-      
-      const userId = ctx.from?.id;
-      if (!userId) return;
-      
-      // Получаем историю вознаграждений с фильтром по ID
-      const rewards = await getReferralHistory(userId, searchUid);
-      
-      if (rewards.length === 0) {
-        await ctx.reply(
-          `❌ Вознаграждения с рефералом ID: ${searchUid} не найдены`,
-          {
-            reply_markup: {
-              inline_keyboard: [
-                [{
-                  text: ctx.i18n.t('back_to_menu'),
-                  callback_data: 'back_to_rewards'
-                }]
-              ]
-            }
-          }
-        );
-        return;
-      }
-      
-      // Отображаем результаты поиска
-      await ctx.reply(
-        ctx.i18n.t('search_results', { uid: searchUid })
-      );
-      
-      // Отображаем первую страницу истории с результатами поиска
-      await showRewardsPage(ctx, rewards, 0, true);
-      
-      // Перестаем обрабатывать сообщение, чтобы не попало в неизвестные сообщения
-      return;
-    }
-    
-    // Если не ожидаем ввода ID, пропускаем к следующему обработчику
-    console.log('Received text but no handler matched:', ctx.message.text);
-  });
-
   // Обработчик для кнопок навигации по страницам вознаграждений
   bot.action(/rewards_page_(\d+)_(\d+)/, async (ctx) => {
     const userId = ctx.from?.id;
@@ -388,6 +324,64 @@ export function setupReferralHandlers(bot: Telegraf): void {
       ctx.i18n.t('referral_menu'),
       { reply_markup: getReferralKeyboard(ctx.i18n.language) }
     );
+  });
+
+  // Обработчик ввода текста (для поиска по ID и необработанных сообщений)
+  bot.on('text', async (ctx) => {
+    // Проверяем, ожидаем ли мы ввода ID
+    const extendedCtx = ctx as ExtendedContext;
+    if (extendedCtx.scene?.state?.waitingForUid) {
+      // Получаем введенный ID
+      const searchUid = parseInt(ctx.message.text, 10);
+      
+      // Проверяем, является ли ввод числом
+      if (isNaN(searchUid)) {
+        await ctx.reply(
+          '❌ ID должен быть числом. Попробуйте снова:'
+        );
+        return;
+      }
+      
+      // Сбрасываем флаг
+      extendedCtx.scene.state.waitingForUid = false;
+      
+      const userId = ctx.from?.id;
+      if (!userId) return;
+      
+      // Получаем историю вознаграждений с фильтром по ID
+      const rewards = await getReferralHistory(userId, searchUid);
+      
+      if (rewards.length === 0) {
+        await ctx.reply(
+          `❌ Вознаграждения с рефералом ID: ${searchUid} не найдены`,
+          {
+            reply_markup: {
+              inline_keyboard: [
+                [{
+                  text: ctx.i18n.t('back_to_menu'),
+                  callback_data: 'back_to_rewards'
+                }]
+              ]
+            }
+          }
+        );
+        return;
+      }
+      
+      // Отображаем результаты поиска
+      await ctx.reply(
+        ctx.i18n.t('search_results', { uid: searchUid })
+      );
+      
+      // Отображаем первую страницу истории с результатами поиска
+      await showRewardsPage(ctx, rewards, 0, true);
+      
+      // Перестаем обрабатывать сообщение, чтобы не попало в неизвестные сообщения
+      return;
+    }
+    
+    // Если дошли сюда - значит сообщение не обработано никаким hears
+    console.log('Received text but no handler matched:', ctx.message.text);
   });
 }
 
