@@ -166,20 +166,7 @@ export function setupReferralHandlers(bot: Telegraf): void {
     // Отображаем первую страницу истории вознаграждений
     await showRewardsPage(ctx, rewards, 0);
   });
-  
-  // Обработчик кнопки "Очистить поиск"
-  bot.action('clear_search', async (ctx) => {
-    await ctx.answerCbQuery();
-    
-    const userId = ctx.from?.id;
-    if (!userId) return;
-    
-    // Получаем историю вознаграждений без фильтра
-    const rewards = await getReferralHistory(userId);
-    
-    // Отображаем первую страницу истории вознаграждений
-    await showRewardsPage(ctx, rewards, 0, true);
-  });
+
   
   // Обработчик для кнопок навигации по страницам вознаграждений
   bot.action(/rewards_page_(\d+)_(\d+)/, async (ctx) => {
@@ -246,20 +233,9 @@ export function setupReferralHandlers(bot: Telegraf): void {
       return;
     }
     
-    // Добавляем кнопку поиска по ID
-    const keyboard = [
-      [{
-        text: ctx.i18n.t('search_uid_button'),
-        callback_data: 'search_uid'
-      }]
-    ];
-    
     await ctx.reply(
       ctx.i18n.t('rewards_history'),
       {
-        reply_markup: {
-          inline_keyboard: keyboard
-        }
       }
     );
     
@@ -539,20 +515,6 @@ async function showRewardsPage(ctx: any, rewards: any[], page: number, isSearchR
   }
   
   keyboard.push(navRow);
-  
-  // Если результат поиска, добавляем кнопку очистки поиска
-  if (isSearchResult) {
-    keyboard.push([{
-      text: ctx.i18n.t('clear_search'),
-      callback_data: 'clear_search'
-    }]);
-  } else {
-    // Иначе добавляем кнопку поиска по ID
-    keyboard.push([{
-      text: ctx.i18n.t('search_uid_button'),
-      callback_data: 'search_uid'
-    }]);
-  }
   
   // Кнопка "Вернуться назад"
   keyboard.push([{
