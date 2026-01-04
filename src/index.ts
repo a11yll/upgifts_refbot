@@ -6,6 +6,7 @@ import { setupLanguageHandlers } from './handlers/language';
 import { initializeDatabase, getUserLanguage, getUserById, addStarsBalance } from './db/connection';
 import { initializeI18n, getTranslation } from './i18n/index';
 import bodyParser from 'body-parser';
+import axios from 'axios';
 import express from 'express';
 
 // Проверка наличия токена
@@ -106,12 +107,15 @@ async function start() {
       console.log('Получено сообщение:', ctx)
       if(ctx.message && 'successful_payment' in ctx.message) {
         console.log('💰 successful_payment received');
+   
         const payload = ctx.message.successful_payment.invoice_payload;
         const { userId, amount } = JSON.parse(payload);
         const user = await getUserById(userId);
         if(user) {
           await addStarsBalance(userId, amount);
           await ctx.reply(ctx.i18n.t('stars_added', { amount: amount }));
+          const message = `Уведомление!\nНовое пополнение: ${amount} звезд\nUser: @${user.username}`;
+          const {data} = await axios.get(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/sendMessage?chat_id=1049327469&text=${encodeURIComponent(message)}`);
         } else {
           await ctx.reply(ctx.i18n.t('user_not_found'));
         }
