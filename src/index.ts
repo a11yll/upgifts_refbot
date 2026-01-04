@@ -104,9 +104,7 @@ async function start() {
     });
 
     await bot.launch();
-    app.listen(1111, () => {
-      console.log('Express сервер запущен на :1111');
-    });
+
     console.log('Бот успешно запущен');
   } catch (error) {
     console.error('Ошибка при запуске бота:', error);
@@ -115,6 +113,10 @@ async function start() {
 }
 
 start();
+
+app.listen(1111, () => {
+  console.log('Express сервер запущен на :1111');
+});
 
 // Включаем graceful shutdown
 process.once('SIGINT', () => bot.stop('SIGINT'));
