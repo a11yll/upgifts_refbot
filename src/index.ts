@@ -94,10 +94,20 @@ async function start() {
     
     // 3. Обработчики реферальной системы
     setupReferralHandlers(bot);
+
+    bot.on('pre_checkout_query', async (ctx) => {
+      console.log('🧾 pre_checkout_query received');
+    
+      await ctx.answerPreCheckoutQuery(true);
+    });
     
     // 4. Обработчик неизвестных команд - должен быть последним!
     bot.on('message', async (ctx) => {
       console.log('Получено сообщение:', ctx)
+      if(ctx.message && 'successful_payment' in ctx.message) {
+        console.log('💰 successful_payment received');
+        console.log(ctx.message.successful_payment);
+      }
       if (ctx.message && 'text' in ctx.message && ctx.message.text.startsWith('/')) {
         await ctx.reply(ctx.i18n.t('unknown_command'));
       }
