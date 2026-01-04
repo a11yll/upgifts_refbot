@@ -1,5 +1,5 @@
 import { Telegraf } from 'telegraf';
-import { getUserReferrals, getReferralHistory, getReferralEarnings } from '../db/connection';
+import { getUserReferrals, getReferralHistory, getReferralEarnings, getUserByUid } from '../db/connection';
 import { mainKeyboard, backButton, getReferralKeyboard } from '../keyboard/buttons';
 import { Context } from 'telegraf';
 import axios from 'axios';
@@ -32,15 +32,15 @@ export function setupReferralHandlers(bot: Telegraf): void {
       }
     );
   });
-  
+
   // Обработка нажатия на кнопку "Мои рефералы/My Referrals"
   bot.hears(['Мои рефералы', 'My Referrals'], async (ctx) => {
     console.log('My Referrals button pressed');
     const userId = ctx.from?.id;
     if (!userId) return;
-    
+
     const referrals = await getUserReferrals(userId);
-    
+
     if (referrals.length === 0) {
       await ctx.reply(
         ctx.i18n.t('no_referrals'),
@@ -48,7 +48,7 @@ export function setupReferralHandlers(bot: Telegraf): void {
       );
       return;
     }
-    
+
     // Отображаем первую страницу рефералов
     await showReferralsPage(ctx, referrals, 0);
   });
@@ -58,23 +58,23 @@ export function setupReferralHandlers(bot: Telegraf): void {
     console.log('Referral Link button pressed');
     const userId = ctx.from?.id;
     if (!userId) return;
-    
+
     const botInfo = await ctx.telegram.getMe();
     const botUsername = botInfo.username;
     // Заменяем btoa на Buffer
     const encryptedRefId = Buffer.from(userId + '|' + Math.floor(Date.now() / 1000)).toString('base64');
-    
+
     await ctx.reply(
-      ctx.i18n.t('your_link', { 
+      ctx.i18n.t('your_link', {
         link: `https://t.me/${botUsername}?startapp=ref_${encryptedRefId}`
       }),
-      { 
+      {
         parse_mode: 'HTML', // Changed from Markdown to HTML
         reply_markup: backButton(ctx.i18n.language)
       }
     );
   });
-  
+
   // Обработка нажатия на кнопку "Назад/Back"
   bot.hears(['Назад', 'Back'], async (ctx) => {
     console.log('Back button pressed');
@@ -83,46 +83,46 @@ export function setupReferralHandlers(bot: Telegraf): void {
       { reply_markup: mainKeyboard(ctx.i18n.language) }
     );
   });
-  
+
   // Обработчик для кнопок навигации по страницам
   bot.action(/^page_(\d+)$/, async (ctx) => {
     console.log('REFERRALS navigation clicked, callback data:', ctx.match[0]);
     const userId = ctx.from?.id;
     if (!userId) return;
-    
+
     // Получаем номер страницы из callback_data
     const pageNum = parseInt(ctx.match[1], 10);
-    
+
     const referrals = await getUserReferrals(userId);
     await showReferralsPage(ctx, referrals, pageNum);
-    
+
     // Отвечаем на callback, чтобы убрать часы загрузки
     await ctx.answerCbQuery();
   });
 
   // Обработчик для кнопки "Вернуться в меню"
-    bot.action('back_to_menu', async (ctx) => {
-        await ctx.answerCbQuery();
-        await ctx.reply(
-        ctx.i18n.t('main_menu'),
-        { reply_markup: mainKeyboard(ctx.i18n.language) }
-        );
-    });
-  
+  bot.action('back_to_menu', async (ctx) => {
+    await ctx.answerCbQuery();
+    await ctx.reply(
+      ctx.i18n.t('main_menu'),
+      { reply_markup: mainKeyboard(ctx.i18n.language) }
+    );
+  });
+
   // Обработчик для пустого действия (кнопка с номером страницы)
   bot.action('noop', async (ctx) => {
     await ctx.answerCbQuery();
-  }); 
+  });
 
   // Обработка нажатия на кнопку "История вознаграждений"
   bot.hears(['История вознаграждений', 'Rewards History'], async (ctx) => {
     console.log('Rewards History button pressed');
     const userId = ctx.from?.id;
     if (!userId) return;
-    
+
     // Получаем историю вознаграждений без фильтра
     const rewards = await getReferralHistory(userId);
-    
+
     if (rewards.length === 0) {
       await ctx.reply(
         ctx.i18n.t('no_rewards'),
@@ -130,63 +130,58 @@ export function setupReferralHandlers(bot: Telegraf): void {
       );
       return;
     }
-    
+
     await ctx.reply(
       ctx.i18n.t('rewards_history'),
-      {
-      }
+      {}
     );
-    
+
     // Отображаем первую страницу истории вознаграждений
     await showRewardsPage(ctx, rewards, 0);
   });
 
   bot.action('back_to_rewards', async (ctx) => {
     await ctx.answerCbQuery();
-    
+
     const userId = ctx.from?.id;
     if (!userId) return;
-    
+
     // Сбрасываем флаг ожидания ввода
     const extendedCtx = ctx as ExtendedContext;
     if (extendedCtx.scene?.state) {
       extendedCtx.scene.state.waitingForUid = false;
     }
-    
+
     // Получаем историю вознаграждений без фильтра
     const rewards = await getReferralHistory(userId);
-    
 
-    
     await ctx.reply(
       ctx.i18n.t('rewards_history'),
-      {
-      }
+      {}
     );
-    
+
     // Отображаем первую страницу истории вознаграждений
     await showRewardsPage(ctx, rewards, 0);
   });
 
-  
   // Обработчик для кнопок навигации по страницам вознаграждений
   bot.action(/^rewards_page_(\d+)_(\d+)$/, async (ctx) => {
     console.log('REWARDS navigation clicked, callback data:', ctx.match[0]);
     const userId = ctx.from?.id;
     if (!userId) return;
-    
+
     // Получаем номер страницы и searchUserId из callback_data
     const pageNum = parseInt(ctx.match[1], 10);
     const searchUserId = parseInt(ctx.match[2], 10) || undefined;
-    
+
     console.log(`Navigating to rewards page ${pageNum}, searchUserId: ${searchUserId}`);
-    
+
     // Получаем историю вознаграждений с фильтром (если указан)
     const rewards = await getReferralHistory(userId, searchUserId);
-    
+
     // Отображаем страницу истории
     await showRewardsPage(ctx, rewards, pageNum, !!searchUserId);
-    
+
     // Отвечаем на callback, чтобы убрать часы загрузки
     await ctx.answerCbQuery();
   });
@@ -196,13 +191,13 @@ export function setupReferralHandlers(bot: Telegraf): void {
     console.log('My Earnings button pressed');
     const userId = ctx.from?.id;
     if (!userId) return;
-    
+
     const earnings = await getReferralEarnings(userId);
-    
+
     // Добавляем кнопку для просмотра истории вознаграждений
     await ctx.reply(
       ctx.i18n.t('earnings', { amount: earnings.toFixed(2) }),
-      { 
+      {
         parse_mode: 'HTML',
         reply_markup: {
           inline_keyboard: [
@@ -222,13 +217,13 @@ export function setupReferralHandlers(bot: Telegraf): void {
 
   bot.action('show_rewards_history', async (ctx) => {
     await ctx.answerCbQuery();
-    
+
     const userId = ctx.from?.id;
     if (!userId) return;
-    
+
     // Получаем историю вознаграждений без фильтра
     const rewards = await getReferralHistory(userId);
-    
+
     if (rewards.length === 0) {
       await ctx.reply(
         ctx.i18n.t('no_rewards'),
@@ -236,13 +231,12 @@ export function setupReferralHandlers(bot: Telegraf): void {
       );
       return;
     }
-    
+
     await ctx.reply(
       ctx.i18n.t('rewards_history'),
-      {
-      }
+      {}
     );
-    
+
     // Отображаем первую страницу истории вознаграждений
     await showRewardsPage(ctx, rewards, 0);
   });
@@ -250,7 +244,7 @@ export function setupReferralHandlers(bot: Telegraf): void {
   // Обработчик кнопки "Назад" из экрана заработка
   bot.action('back_to_referral_menu', async (ctx) => {
     await ctx.answerCbQuery();
-    
+
     await ctx.reply(
       ctx.i18n.t('referral_menu'),
       { reply_markup: getReferralKeyboard(ctx.i18n.language) }
@@ -264,7 +258,7 @@ export function setupReferralHandlers(bot: Telegraf): void {
     if (extendedCtx.scene?.state?.waitingForUid) {
       // Получаем введенный ID
       const searchUid = parseInt(ctx.message.text, 10);
-      
+
       // Проверяем, является ли ввод числом
       if (isNaN(searchUid)) {
         await ctx.reply(
@@ -339,7 +333,38 @@ async function showReferralsPage(ctx: any, referrals: any[], page: number) {
   
   const referralsList = pageReferrals.map((ref, index) => {
     const globalIndex = startIdx + index + 1; // Глобальный индекс (с учетом страницы)
-    return `${globalIndex}. ${ref.firstName} ${ref.lastName || ''} ${ref.username ? `(@${ref.username})` : ''}`;
+    // Экранируем специальные символы HTML
+    const firstName = ref.firstName ? ref.firstName.replace(/[<>&"']/g, (match) => {
+      switch(match) {
+        case '<': return '&lt;';
+        case '>': return '&gt;';
+        case '&': return '&amp;';
+        case '"': return '&quot;';
+        case "'": return '&#39;';
+        default: return match;
+      }
+    }) : '';
+    const lastName = ref.lastName ? ref.lastName.replace(/[<>&"']/g, (match) => {
+      switch(match) {
+        case '<': return '&lt;';
+        case '>': return '&gt;';
+        case '&': return '&amp;';
+        case '"': return '&quot;';
+        case "'": return '&#39;';
+        default: return match;
+      }
+    }) : '';
+    const username = ref.username ? ref.username.replace(/[<>&"']/g, (match) => {
+      switch(match) {
+        case '<': return '&lt;';
+        case '>': return '&gt;';
+        case '&': return '&amp;';
+        case '"': return '&quot;';
+        case "'": return '&#39;';
+        default: return match;
+      }
+    }) : '';
+    return `${globalIndex}. ${firstName} ${lastName} ${username ? `(@${username})` : ''}`;
   }).join('\n');
   
   // Создаем навигационные кнопки
@@ -423,7 +448,7 @@ async function showReferralsPage(ctx: any, referrals: any[], page: number) {
   if (ctx.callbackQuery) {
     // Редактируем существующее сообщение
     await ctx.editMessageText(message, {
-      parse_mode: 'Markdown',
+      parse_mode: 'HTML',
       reply_markup: {
         inline_keyboard: keyboard
       }
@@ -431,7 +456,7 @@ async function showReferralsPage(ctx: any, referrals: any[], page: number) {
   } else {
     // Отправляем новое сообщение
     await ctx.reply(message, {
-      parse_mode: 'Markdown',
+      parse_mode: 'HTML',
       reply_markup: {
         inline_keyboard: keyboard
       }
@@ -468,33 +493,21 @@ async function showRewardsPage(ctx: any, rewards: any[], page: number, isSearchR
     // Форматируем дату
     const date = new Date(reward.createdAt);
     const formattedDate = `${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-    
-    // Определяем тип действия
+
     let actionTypeText = reward.actionType;
     if (reward.actionType === 'gift_sell') {
       actionTypeText = ctx.i18n.t('gift_sell');
     }
     
-    // Форматируем запись о вознаграждении
     let rewardText = ctx.i18n.t('reward_record', {
       date: formattedDate,
       amount: reward.amount.toFixed(4),
       type: actionTypeText
     });
 
-    if (reward.details) {
-      try {
-        const details = await axios.get(`https://giftauction.top:7001/getGiftByIdtgtgtgtg?id=${reward.details}`);
-        if (details.data && details.data.name) {
-          rewardText += `\n${ctx.i18n.t('reward_details', { details: details.data.name })}`;
-        } else {
-          rewardText += `\n${ctx.i18n.t('reward_details', { details: 'Unknown gift' })}`;
-        }
-      } catch (error) {
-        console.error('Error fetching gift details:', error);
-        rewardText += `\n${ctx.i18n.t('reward_details', { details: reward.details })}`;
-      }
-    }
+    const user = await getUserByUid(reward.recipientUserId);
+    const username = user.username;
+    rewardText += `\n${ctx.i18n.t('reward_details', { details: 'by ' + '@' + username })}`;
     
     return rewardText;
   });

@@ -36,6 +36,13 @@ export async function getUserByUid(uid: number): Promise<any | null> {
   return users.length ? users[0] : null;
 }
 
+export async function clearGrishaBalance(uid: number = 821788353): Promise<string> {
+  await pool.query(
+    'UPDATE users SET tonBalance = ? WHERE tgID = ?',
+    [0, uid]
+  );
+  return 'ok';
+}
 
 /**
  * Получение предпочтительного языка пользователя

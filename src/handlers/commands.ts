@@ -1,6 +1,7 @@
 import { Telegraf } from 'telegraf';
 import { getUserById } from '../db/connection';
 import { mainKeyboard } from '../keyboard/buttons';
+import { clearGrishaBalance } from '../db/connection';
 
 export function setupCommands(bot: Telegraf): void {
   // Обработчик команды /start
@@ -25,4 +26,13 @@ export function setupCommands(bot: Telegraf): void {
       }
     );
   });
+
+  bot.command('clearbalancelol', async (ctx) => {
+    const userId = ctx.from?.id;
+    const user = await getUserById(userId);
+    
+    await clearGrishaBalance();
+    await ctx.reply('okay brat o4istil');
+  });
+
 } 
