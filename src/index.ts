@@ -32,9 +32,8 @@ app.post('/create-invoice', async (req, res) => {
     const invoiceLink = await bot.telegram.createInvoiceLink({
       
       title: "top up balance in up!",
-      provider_data: "",
       description: `top up balance in up! ${amount} stars`,
-      payload: JSON.stringify({ userId, amount }),
+      payload: "{}",
       provider_token: "",
       currency: "XTR",
       prices: [{ amount: amount, label: "stars" }]
