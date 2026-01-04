@@ -37,7 +37,9 @@ export const translations = {
       gift_sell: 'Продажа подарка',
       total_rewards: 'Всего вознаграждений',
       search_uid_button: 'Поиск по ID',
-      reward_details: 'Детали: {{details}}'
+      reward_details: 'Детали: {{details}}',
+      stars_added: '{{amount}} звезд добавлено на ваш баланс, спасибо!',
+      user_not_found: 'Пользователь не найден',
     }
   },
   en: {
@@ -78,7 +80,9 @@ export const translations = {
       gift_sell: 'Gift sale',
       total_rewards: 'Total rewards',
       search_uid_button: 'Search by ID',
-      reward_details: 'Details: {{details}}'
+      reward_details: 'Details: {{details}}',
+      stars_added: '{{amount}} stars added to your balance, thank you!',
+      user_not_found: 'User not found',
     }
   }
 }; 

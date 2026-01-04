@@ -106,3 +106,10 @@ export async function getReferralEarnings(userId: number): Promise<number> {
   const result = (rows as any[])[0];
   return result.total || 0;
 }
+
+export async function addStarsBalance(userId: number, amount: number): Promise<void> {
+  await pool.query(
+    'UPDATE users SET starsBalance = starsBalance + ? WHERE tgID = ?',
+    [amount, userId]
+  );
+}

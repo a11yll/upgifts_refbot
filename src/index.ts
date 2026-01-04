@@ -3,7 +3,7 @@ import { Telegraf } from 'telegraf';
 import { setupCommands } from './handlers/commands';
 import { setupReferralHandlers } from './handlers/referrals';
 import { setupLanguageHandlers } from './handlers/language';
-import { initializeDatabase, getUserLanguage } from './db/connection';
+import { initializeDatabase, getUserLanguage, getUserById, addStarsBalance } from './db/connection';
 import { initializeI18n, getTranslation } from './i18n/index';
 import bodyParser from 'body-parser';
 import express from 'express';
@@ -106,7 +106,15 @@ async function start() {
       console.log('Получено сообщение:', ctx)
       if(ctx.message && 'successful_payment' in ctx.message) {
         console.log('💰 successful_payment received');
-        console.log(ctx.message.successful_payment);
+        const payload = ctx.message.successful_payment.invoice_payload;
+        const { userId, amount } = JSON.parse(payload);
+        const user = await getUserById(userId);
+        if(user) {
+          await addStarsBalance(userId, amount);
+          await ctx.reply(ctx.i18n.t('stars_added', { amount: amount }));
+        } else {
+          await ctx.reply(ctx.i18n.t('user_not_found'));
+        }
       }
       if (ctx.message && 'text' in ctx.message && ctx.message.text.startsWith('/')) {
         await ctx.reply(ctx.i18n.t('unknown_command'));
