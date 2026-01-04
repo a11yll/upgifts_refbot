@@ -62,6 +62,7 @@ async function start() {
     
     // 4. Обработчик неизвестных команд - должен быть последним!
     bot.on('message', async (ctx) => {
+      console.log('Получено сообщение:', ctx)
       if (ctx.message && 'text' in ctx.message && ctx.message.text.startsWith('/')) {
         await ctx.reply(ctx.i18n.t('unknown_command'));
       }
