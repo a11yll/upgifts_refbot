@@ -5,6 +5,8 @@ import { setupReferralHandlers } from './handlers/referrals';
 import { setupLanguageHandlers } from './handlers/language';
 import { initializeDatabase, getUserLanguage } from './db/connection';
 import { initializeI18n, getTranslation } from './i18n/index';
+import bodyParser from 'body-parser';
+import express from 'express';
 
 // Проверка наличия токена
 if (!process.env.BOT_TOKEN) {
@@ -14,6 +16,38 @@ if (!process.env.BOT_TOKEN) {
 
 // Инициализация бота
 const bot = new Telegraf(process.env.BOT_TOKEN);
+
+const app = express();
+app.use(bodyParser.json());
+
+app.post('/create-invoice', async (req, res) => {
+  try {
+    const { userId, amount } = req.body;
+
+    if (!userId || !amount || amount <= 0) {
+      return res.status(400).json({ error: 'Некорректные данные' });
+    }
+
+    const invoiceLink = await bot.telegram.createInvoiceLink({
+      title: 'Пополнение баланса в up!',
+      description: `Пополнение на ${amount} звезд`,
+      payload: JSON.stringify({
+        userId,
+        amount,
+        type: 'deposit',
+      }),
+      provider_token: '',         // provider_token — пусто для Stars
+      currency: 'XTR',            // валюта Stars
+      prices: [{ label: 'Stars', amount }],
+    });
+
+    res.json({ invoiceLink });
+  } catch (err) {
+    console.error('Ошибка создания инвойса:', err);
+    res.status(500).json({ error: 'Не удалось создать инвойс' });
+  }
+});
+
 
 async function start() {
   try {
@@ -69,6 +103,9 @@ async function start() {
     });
 
     await bot.launch();
+    app.listen(1111, () => {
+      console.log('Express сервер запущен на :1111');
+    });
     console.log('Бот успешно запущен');
   } catch (error) {
     console.error('Ошибка при запуске бота:', error);
