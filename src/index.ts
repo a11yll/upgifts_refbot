@@ -21,6 +21,7 @@ const app = express();
 app.use(bodyParser.json());
 
 app.post('/create-invoice', async (req, res) => {
+  console.log('create-invoice', req.body);
   try {
     const { userId, amount } = req.body;
 
