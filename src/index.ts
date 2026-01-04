@@ -29,18 +29,18 @@ app.post('/create-invoice', async (req, res) => {
       return res.status(400).json({ error: 'Invalid data' });
     }
 
-    const invoiceLink = await (bot.telegram.createInvoiceLink as any)(
-      "top up balance in up!",
-      `top up balance in up! ${amount} stars`,
-      JSON.stringify({
+    const invoiceLink = await bot.telegram.callApi('createInvoiceLink', {
+      title: "top up balance in up!",
+      description: `top up balance in up! ${amount} stars`,
+      payload: JSON.stringify({
         userId,
         amount,
         ts: Date.now(),
       }),
-      "",
-      "XTR",
-      [{ label: "stars", amount }]
-    );
+      provider_token: "",
+      currency: "XTR",
+      prices: [{ label: "stars", amount }],
+    });
   
     return res.status(200).json({ invoiceLink });
   } catch (err) {
