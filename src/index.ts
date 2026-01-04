@@ -26,27 +26,26 @@ app.post('/create-invoice', async (req, res) => {
     const { userId, amount } = req.body;
 
     if (!userId || !amount || amount <= 0) {
-      return res.status(400).json({ error: 'Некорректные данные' });
+      return res.status(400).json({ error: 'Invalid data' });
     }
 
-    const invoiceLink = await bot.telegram.createInvoiceLink({
-      
-      title: "top up balance in up!",
-      description: `top up balance in up! ${amount} stars`,
-      payload: "{}",
-      provider_token: "",
-      currency: "XTR",
-      prices: [{ amount: amount, label: "stars" }]
-    });
-
-    console.log('invoiceLink', invoiceLink);
+    const invoiceLink = await (bot.telegram.createInvoiceLink as any)(
+      "top up balance in up!",
+      `top up balance in up! ${amount} stars`,
+      JSON.stringify({
+        userId,
+        amount,
+        ts: Date.now(),
+      }),
+      "",
+      "XTR",
+      [{ label: "stars", amount }]
+    );
   
-    res.json({ invoiceLink });
-
-    res.json({ invoiceLink });
+    return res.status(200).json({ invoiceLink });
   } catch (err) {
-    console.error('Ошибка создания инвойса:', err);
-    res.status(500).json({ error: 'Не удалось создать инвойс' });
+    console.error('Error creating invoice:', err);
+    res.status(500).json({ error: 'Failed to create invoice' });
   }
 });
 
